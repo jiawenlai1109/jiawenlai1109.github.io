@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="赖家文的工程作品集：多 Agent 数据分析、Java 直播业务与 Agent 故障恢复。查看架构图、交互演示和实测记录。">
+<title>赖家文 · 工程作品集</title>
+<style>
+body { margin:0; }
+
+#portfolio-preview {
+  --paper:#f4f7f5; --white:#fff; --ink:#10211f; --muted:#516861;
+  --line:#dce5df; --dark:#0b1918; --dark-deep:#071412; --light:#eff8f3;
+  --accent:#c5f47c; --green:#32673b; --leaf:#ecf7df;
+  --blue:#235482; --sky:#e8f3fc; --violet:#59428b; --lilac:#f1edfb;
+  --sans: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+}
+*, *::before, *::after { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+#portfolio-preview { margin:0; background:var(--paper); color:var(--ink); font:1rem/1.65 var(--sans); }
+a { color:inherit; text-decoration:none; }
+button { font:inherit; }
+h1,h2,h3,p,dl,dd,figure { margin:0; }
+h1,h2,h3 { line-height:1.2; }
+main [id] { scroll-margin-top:5.75rem; }
+:focus-visible { outline:3px solid #368661; outline-offset:4px; }
+.hero a:focus-visible, .masthead a:focus-visible { outline-color:var(--accent); }
+.shell { width:min(73rem, calc(100% - 5rem)); margin-inline:auto; }
+.skip { position:fixed; top:.7rem; left:.7rem; z-index:9; transform:translateY(-160%); padding:.6rem .9rem; color:var(--ink); background:var(--accent); border-radius:.5rem; }
+.skip:focus { transform:none; }
+.masthead { position:sticky; top:0; z-index:5; background:#0a1817; color:var(--light); border-bottom:1px solid #29403a; }
+.navigation { min-height:4.3rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+.brand { display:inline-flex; align-items:center; gap:.72rem; font-weight:700; letter-spacing:.025em; white-space:nowrap; }
+.mark { display:grid; place-items:center; width:2.1rem; aspect-ratio:1; border-radius:.52rem; background:var(--accent); color:#1b3620; font:700 .8rem/1 var(--mono); }
+.nav-links { display:flex; align-items:center; gap:1.8rem; color:#bdd0c7; font-size:.92rem; }
+.nav-links a { padding-block:.55rem; }
+.nav-links a:hover { color:var(--accent); }
+.hero { position:relative; overflow:hidden; isolation:isolate; color:var(--light); background:radial-gradient(ellipse at 83% 36%, #173c30 0%,transparent 51%), var(--dark); }
+.hero::before { position:absolute; inset:0; content:""; z-index:-1; opacity:.67; background-image:linear-gradient(#8fb5a51c 1px,transparent 1px),linear-gradient(90deg,#8fb5a51c 1px,transparent 1px); background-size:32px 32px; mask-image:linear-gradient(90deg, transparent 20%,#000 75%); }
+.hero-grid { display:grid; grid-template-columns:1.17fr .83fr; align-items:center; gap:3.1rem; padding-block:4.7rem 4.9rem; }
+.hero-kicker { color:#b3d2c0; font-size:.91rem; font-weight:600; letter-spacing:.12em; }
+.hero h1 { margin:.86rem 0 1.2rem; font-size:clamp(2.75rem, 5.1vw, 4.55rem); font-weight:800; line-height:1.12; letter-spacing:-.06em; }
+.hero h1 span { color:var(--accent); display:block; }
+.hero-copy { color:#bbcec5; max-width:34rem; font-size:1.04rem; line-height:1.8; }
+.actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1.6rem; }
+.button { display:inline-flex; align-items:center; justify-content:center; min-height:2.8rem; padding:.52rem 1rem; border:1px solid #59776a; border-radius:.52rem; font-size:.94rem; font-weight:700; }
+.button.primary { color:#16301d; background:var(--accent); border-color:var(--accent); }
+.button.primary:hover { background:#d8ffa5; }
+.button.quiet:hover { background:#28463b; }
+.graph { padding:1.25rem; border:1px solid #527164; border-radius:1rem; background:#0d201bdd; box-shadow:0 18px 65px #020f0baa; }
+.graph-head { display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:0 0 .9rem; border-bottom:1px solid #2f4c40; color:#e2eee7; font-size:.94rem; }
+.signal { display:inline-flex; align-items:center; gap:.38rem; font:600 .83rem var(--mono); color:#b5dcbe; white-space:nowrap; }
+.signal::before { width:.45rem; height:.45rem; border-radius:50%; background:#b6ee81; content:""; flex:none; }
+.graph-list { list-style:none; padding:0; margin:1rem 0 0; display:grid; gap:.54rem; }
+.graph-list li { display:grid; grid-template-columns:2.15rem 1fr; gap:.7rem; align-items:center; position:relative; padding:.48rem .66rem; background:#152c24; border:1px solid #335347; border-radius:.6rem; }
+.graph-list li:not(:last-child)::after { content:""; position:absolute; width:1px; height:.58rem; bottom:-.59rem; left:1.76rem; background:#618776; }
+.node { display:grid; place-items:center; height:2.05rem; border:1px solid #527b5d; border-radius:.44rem; color:#c5ef9e; font:700 .85rem var(--mono); }
+.graph-list strong { display:block; font-size:.93rem; }
+.graph-list small { display:block; color:#aac3b7; font-size:.83rem; line-height:1.38; }
+.graph-foot { margin-top:.87rem; display:flex; align-items:center; justify-content:space-between; gap:.5rem; flex-wrap:wrap; font-size:.86rem; color:#a9c5b8; }
+.graph-foot span:last-child { color:#c8eaa9; }
+.stack-strip { background:#eaf1eb; border-bottom:1px solid #dce6dd; }
+.stack { display:flex; flex-wrap:wrap; gap:.72rem 1.65rem; align-items:center; min-height:3.5rem; padding-block:.72rem; font-size:.87rem; }
+.stack b { color:#375549; }
+.stack span { font:600 .85rem/1.45 var(--mono); color:#344d44; }
+.section { padding-block:3.5rem 4rem; }
+.section-heading { display:flex; justify-content:space-between; align-items:end; gap:1rem; margin-bottom:1.35rem; }
+.section-heading h2, .skills h2 { font-size:clamp(1.95rem,3.4vw,2.6rem); letter-spacing:-.055em; font-weight:800; }
+.section-heading p { margin-top:.35rem; color:var(--muted); }
+.project-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.project { position:relative; display:flex; flex-direction:column; min-width:0; background:var(--white); border:1px solid var(--line); border-radius:.88rem; overflow:hidden; transition:box-shadow .18s,border-color .18s,transform .18s; }
+.project:hover { transform:translateY(-3px); box-shadow:0 12px 30px #143d2820; border-color:#a8bcb0; }
+.project:has(a:focus-visible) { outline:3px solid #368661; outline-offset:4px; }
+.tile { position:relative; padding:1rem; min-height:9.7rem; display:grid; align-content:center; overflow:hidden; isolation:isolate; color:#e4f6e6; --tile:#122f24; --tint:#bcf497; --stroke:#b8eac444; background:var(--tile); }
+.tile::before { content:""; position:absolute; z-index:-1; inset:0; opacity:.64; background-image:linear-gradient(var(--stroke) 1px,transparent 1px),linear-gradient(90deg,var(--stroke) 1px,transparent 1px); background-size:25px 25px; mask-image:linear-gradient(90deg,transparent 16%,#000); }
+.tile.blue { --tile:#132d43; --tint:#9dd6ff; --stroke:#a4d2fa35; }
+.tile.violet { --tile:#282142; --tint:#d5bbff; --stroke:#dbc6ff35; }
+.tile-window { max-width:17rem; width:100%; margin-inline:auto; background:color-mix(in srgb,var(--tile) 80%,black); border:1px solid var(--stroke); border-radius:.6rem; box-shadow:0 10px 23px #0612104c; }
+.window-head { padding:.5rem .66rem; display:flex; align-items:center; justify-content:space-between; gap:.45rem; border-bottom:1px solid var(--stroke); font:600 .81rem/1.4 var(--mono); color:var(--tint); }
+.leds { letter-spacing:.15em; opacity:.70; }
+.mini-list { list-style:none; margin:0; padding:.41rem .66rem .49rem; }
+.mini-list li { display:flex; gap:.45rem; align-items:center; padding:.23rem 0; font-size:.82rem; line-height:1.35; color:#edf6f3; }
+.mini-list li span:first-child { width:.34rem; height:.34rem; flex:none; border-radius:50%; background:var(--tint); }
+.mini-list b { margin-left:auto; color:var(--tint); font:600 .75rem/1.35 var(--mono); }
+.project-body { display:flex; flex-direction:column; gap:.67rem; flex:1; padding:1.15rem 1.2rem 1.12rem; }
+.project h3 { font-size:1.24rem; }
+.project p { color:var(--muted); }
+.project .project-subtitle { margin-top:-.33rem; color:#354e44; font-weight:700; font-size:.92rem; }
+.project-link { margin-top:auto; padding-top:.28rem; color:#285a40; font-weight:700; width:fit-content; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.31em; }
+.project-link::after { content:""; position:absolute; inset:0; border-radius:inherit; }
+.case-section { background:#fff; border-block:1px solid var(--line); }
+.case { border-top:1px solid var(--line); padding:2rem 0; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2.6rem; align-items:start; }
+.case:last-child { padding-bottom:.5rem; }
+.case-label { display:inline-block; border-radius:.4rem; padding:.2rem .5rem; color:var(--green); background:var(--leaf); font-size:.88rem; font-weight:700; }
+.case-label.blue { color:var(--blue); background:var(--sky); }
+.case-label.violet { color:var(--violet); background:var(--lilac); }
+.case h3 { font-size:clamp(1.6rem,3vw,2.12rem); letter-spacing:-.045em; margin:.57rem 0; }
+.case-copy > p { color:var(--muted); }
+.design-points { margin-top:1rem; display:grid; gap:.72rem; }
+.case-result { display:block; margin-top:.22rem; border-left:2px solid #afcbb2; padding:.12rem 0 .12rem .55rem; color:#385448; font-size:.89rem; line-height:1.5; }
+.case-result strong { color:#254a32; font-weight:750; }
+#livestream .case-result { border-color:#b2ccdf; color:#365769; }
+#livestream .case-result strong { color:#234c6b; }
+#replay .case-result { border-color:#cfc3e3; color:#55446d; }
+#replay .case-result strong { color:#46335d; }
+.design-points > div { display:grid; grid-template-columns:6em minmax(0,1fr); gap:.65rem; }
+.design-points dt { font-weight:750; }
+.design-points dd { color:var(--muted); }
+.case .upstream { margin-top:.76rem; display:inline-block; font-weight:650; text-decoration:underline; text-underline-offset:.24em; color:#4a3b70; }
+.exhibit { padding:1.12rem; border:1px solid var(--line); border-radius:.8rem; background:#f6f9f6; }
+.exhibit-top { display:flex; justify-content:space-between; gap:.65rem; align-items:center; flex-wrap:wrap; margin-bottom:.78rem; }
+.exhibit-top h4 { margin:0; font-size:1rem; }
+.exhibit-kind { color:var(--muted); font-size:.84rem; }
+.steps { display:flex; flex-wrap:wrap; gap:.37rem; margin-bottom:.7rem; }
+.steps button { background:#fff; color:#364d43; border:1px solid #d0dfd5; border-radius:.42rem; font-size:.86rem; padding:.32rem .58rem; cursor:pointer; min-height:2.3rem; }
+.steps button:hover { border-color:#5b886b; }
+.steps button[aria-pressed="true"] { background:#204b36; color:#fff; border-color:#204b36; }
+.outcome { min-height:9.65rem; padding:.75rem .8rem; background:#fff; border:1px solid var(--line); border-radius:.55rem; }
+.outcome strong { display:block; margin-bottom:.17rem; }
+.outcome p { font-size:.95rem; color:var(--muted); }
+.outcome code { display:block; margin-top:.63rem; padding:.35rem .53rem; border-radius:.27rem; color:#264737; background:#edf4ed; overflow-wrap:anywhere; font:600 .81rem/1.45 var(--mono); }
+.skills { display:grid; grid-template-columns:.77fr 1.23fr; gap:2.4rem; align-items:start; }
+.skills h2 { margin-bottom:.46rem; }
+.skills p { color:var(--muted); max-width:29rem; }
+.skill-grid { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+.skill-grid > div { padding:.85rem .97rem; background:#fff; border:1px solid var(--line); border-radius:.6rem; }
+.skill-grid dt { font-weight:750; }
+.skill-grid dd { margin-top:.16rem; font-size:.91rem; color:var(--muted); }
+.footer { color:#c1d4cc; background:#0b1918; }
+.footer .shell { display:flex; justify-content:space-between; align-items:center; gap:.8rem; min-height:4.6rem; padding-block:.75rem; font-size:.92rem; }
+.footer a { text-decoration:underline; text-underline-offset:.3em; }
+.footer a:hover { color:var(--accent); }
+@media (max-width:900px) {
+  .shell { width:calc(100% - 3rem); }
+  .hero-grid { gap:1.7rem; padding-block:3.7rem 4rem; }
+  .project-body { padding-inline:.92rem; }
+  .case { gap:1.35rem; }
+  .design-points > div { grid-template-columns:1fr; gap:.12rem; }
+}
+@media (max-width:710px) {
+  .shell { width:calc(100% - 2rem); }
+  .navigation { min-height:3.65rem; }
+  .nav-links { gap:.85rem; font-size:.86rem; }
+  .hero-grid { grid-template-columns:1fr; gap:1.5rem; padding-block:2.8rem 2.4rem; }
+  .hero h1 { font-size:clamp(2.5rem,8.6vw,4rem); }
+  .graph { padding:.85rem; }
+  .stack { gap:.5rem .9rem; }
+  .section { padding-block:2.6rem; }
+  .project-grid, .case, .skills { grid-template-columns:1fr; }
+  .project-body { padding:1rem; }
+  .case { padding:1.65rem 0; }
+  .design-points > div { grid-template-columns:5.6em minmax(0,1fr); gap:.5rem; }
+  .skills { gap:1rem; }
+}
+@media (max-width:360px) {
+  .nav-links { gap:.54rem; }
+  .brand { gap:.43rem; }
+  .mark { width:1.7rem; }
+  .skill-grid { grid-template-columns:1fr; }
+  .graph-foot { font-size:.8rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; }
+}
+
+
+.architecture { grid-column:1 / -1; padding:1.1rem 1.2rem; border:1px solid var(--line); border-radius:.8rem; background:#f7faf7; --diagram-border:#d2e1d3; --diagram-bg:#edf5ed; --diagram-accent:#39664a; }
+#livestream .architecture { background:#f6f9fc; --diagram-border:#d3e2ee; --diagram-bg:#edf4fa; --diagram-accent:#2d5f83; }
+#replay .architecture { background:#f9f7fc; --diagram-border:#dfd5ed; --diagram-bg:#f3eef9; --diagram-accent:#644b83; }
+.architecture figcaption { display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem .85rem; margin-bottom:.65rem; }
+.architecture figcaption strong { color:var(--ink); font-size:1.05rem; }
+.architecture figcaption span { color:var(--muted); font-size:.89rem; }
+.arch-lane + .arch-lane { margin-top:.75rem; }
+.arch-lane h4 { color:var(--diagram-accent); font-size:.89rem; margin:0 0 .42rem; }
+.arch-flow { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.15rem; padding:0; margin:0; list-style:none; }
+.arch-flow li { position:relative; min-width:0; display:flex; justify-content:center; flex-direction:column; min-height:3.6rem; padding:.45rem .6rem; border:1px solid var(--diagram-border); background:var(--diagram-bg); border-radius:.45rem; overflow-wrap:anywhere; }
+.arch-flow li:not(:last-child)::after { content:"→"; position:absolute; top:50%; right:-1.05rem; transform:translateY(-50%); color:var(--diagram-accent); font-weight:700; }
+.arch-flow b { font-size:.91rem; line-height:1.4; }
+.arch-flow small { display:block; margin-top:.12rem; font-size:.79rem; color:var(--muted); line-height:1.42; }
+.arch-note { margin-top:.68rem; color:var(--muted); font-size:.89rem; line-height:1.55; }
+.arch-note + .arch-note { margin-top:.38rem; }
+.arch-note b { color:var(--diagram-accent); }
+.report-jump { display:inline-block; margin-top:.8rem; color:var(--green); text-decoration:underline; text-underline-offset:.26em; font-weight:700; }
+.analysis-report { grid-column:1 / -1; background:white; border:1px solid #c9dbcb; border-radius:.85rem; overflow:hidden; box-shadow:0 10px 24px #1635210a; }
+.report-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:1rem; padding:1.15rem 1.25rem; background:#eaf4e9; border-bottom:1px solid #d5e6d4; }
+.report-overline { color:#345d42; font-size:.86rem; font-weight:700; margin:0 0 .32rem; }
+.report-head h4 { margin:0; font-size:clamp(1.2rem,3vw,1.65rem); line-height:1.23; }
+.report-meta { margin-top:.3rem; color:var(--muted); font-size:.9rem; }
+.report-status { color:#27573a; background:#f7fdf4; border:1px solid #c5dfc5; border-radius:.45rem; padding:.25rem .5rem; font-size:.85rem; font-weight:750; white-space:nowrap; }
+.report-body { padding:1.15rem 1.25rem 1.28rem; }
+.report-question { color:#344e40; margin:0 0 .65rem; }
+.report-sources { margin:0 0 .74rem; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:.38rem; }
+.report-sources li { padding:.2rem .48rem; background:#f4f7f3; border:1px solid #dce7dc; border-radius:.34rem; font-size:.84rem; color:#405b4c; }
+.report-sources code { font-family:var(--mono); font-size:.84rem; color:#264934; }
+.report-body h5 { margin:.83rem 0 .25rem; font-size:.99rem; color:var(--ink); }
+.report-subtext { color:var(--muted); font-size:.89rem; margin:.18rem 0 .6rem; }
+.report-table-wrap { overflow-x:auto; border:1px solid #dce7dc; border-radius:.5rem; }
+.report-table { width:100%; min-width:28rem; border-collapse:collapse; text-align:left; font-size:.9rem; }
+.report-table th, .report-table td { padding:.5rem .65rem; border-bottom:1px solid #e8efea; line-height:1.4; }
+.report-table thead th { background:#f2f7f3; color:#304e3e; font-weight:700; white-space:nowrap; }
+.report-table tbody tr:nth-child(even) { background:#fafcf9; }
+.report-table tbody tr:last-child > * { border-bottom:0; }
+.report-table :is(th,td):last-child { text-align:right; white-space:nowrap; }
+.report-table .severity { color:#8c3737; font-weight:700; white-space:nowrap; }
+.report-table .severity.high { color:#79510c; }
+.report-evidence { margin-top:.75rem; border:1px solid #dbe7da; border-radius:.5rem; padding:.58rem .72rem; background:#f8fbf7; }
+.report-evidence summary { color:#2a5639; font-weight:700; cursor:pointer; }
+.report-evidence .report-table-wrap { margin-top:.52rem; background:#fff; }
+.report-evidence .report-table { min-width:17rem; }
+.report-evidence .report-table :is(th,td):last-child { text-align:left; }
+@media (max-width:710px) {
+  .architecture, .report-head, .report-body { padding:.8rem; }
+  .arch-flow { grid-template-columns:1fr; gap:.85rem; }
+  .arch-flow li { min-height:2.65rem; padding:.28rem .48rem; }
+  .arch-flow li:not(:last-child)::after { content:"↓"; top:auto; right:auto; left:50%; bottom:-1rem; transform:translateX(-50%); }
+  .report-head { grid-template-columns:1fr; gap:.45rem; }
+  .report-status { justify-self:start; }
+}
+
+.source-row{display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin:1rem 0 1.25rem}.source-link{color:#235482;text-decoration:underline;text-underline-offset:.2em;font-size:.95rem;font-weight:650}.source-link:hover{color:#10211f}.case:target,.analysis-report:target{scroll-margin-top:6rem}@media (max-width:710px){.case:target,.analysis-report:target{scroll-margin-top:7rem}}</style>
+</head>
+<body>
+<div id="portfolio-preview">
+<a class="skip" href="#main">跳到主要内容</a>
+<header class="masthead" id="top">
+  <nav class="shell navigation" aria-label="主导航">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true">JW</span><span>赖家文</span></a>
+    <div class="nav-links">
+      <a href="#projects">项目作品</a>
+      <a href="#cases">技术案例</a>
+      <a href="#skills">技术能力</a>
+    </div>
+  </nav>
+</header>
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="shell hero-grid">
+      <div>
+        <p class="hero-kicker">赖家文 · 工程作品集</p>
+        <h1 id="hero-title">让 AI 能做事，<span>让结果可验证。</span></h1>
+        <p class="hero-copy">我做多 Agent 应用，也做背后的 Java 业务系统。从数据分析、直播交易到长任务恢复，我关注每一次执行能否查到证据、处理失败并安全继续。</p>
+        <div class="actions">
+          <a class="button primary" href="#projects">浏览项目</a>
+          <a class="button quiet" href="#skills">查看技术能力</a>
+        </div>
+      </div>
+      <figure class="graph">
+        <figcaption class="graph-head"><strong>工程实践</strong><span class="signal">输入到结果</span></figcaption>
+        <ul class="graph-list">
+          <li><span class="node" aria-hidden="true">A</span><div><strong>Agent 任务编排</strong><small>拆解任务、分发上下文、调用工具</small></div></li>
+          <li><span class="node" aria-hidden="true">J</span><div><strong>Java 业务执行</strong><small>事务提交、异步消息、权限校验</small></div></li>
+          <li><span class="node" aria-hidden="true">V</span><div><strong>结果校验与恢复</strong><small>保留证据、识别偏差、复验后续跑</small></div></li>
+        </ul>
+        <div class="graph-foot"><span>业务系统与 Agent 协同</span><span>可追溯的运行记录</span></div>
+      </figure>
+    </div>
+  </section>
+
+  <div class="stack-strip">
+    <div class="shell stack" aria-label="主要技术栈">
+      <b>主要技术栈</b><span>Java / Spring Boot</span><span>Python / FastAPI</span><span>LangGraph</span><span>MySQL / Redis / RabbitMQ</span><span>Vue 3</span>
+    </div>
+  </div>
+
+  <section class="shell section" id="projects" aria-labelledby="projects-title">
+    <div class="section-heading">
+      <div><h2 id="projects-title">项目作品</h2><p>从用户看到的功能，读到背后的工程设计。</p></div>
+    </div>
+    <div class="project-grid">
+      <article class="project">
+        <div class="tile" aria-hidden="true">
+          <div class="tile-window">
+            <div class="window-head"><span>分析报告</span><span class="leds">···</span></div>
+            <ul class="mini-list"><li><span></span>输入数据<b>CSV</b></li><li><span></span>规则命中<b>FINDINGS</b></li><li><span></span>独立复算<b>MATCHED</b></li></ul>
+          </div>
+        </div>
+        <div class="project-body">
+          <h3>agentflow</h3>
+          <p class="project-subtitle">多 Agent 数据分析</p>
+          <p>让用户用自然语言提问，把多份 CSV 转成带复算结果和证据的分析报告。</p>
+          <a class="project-link" href="#agentflow" aria-label="查看 agentflow 项目案例">查看案例</a>
+        </div>
+      </article>
+      <article class="project">
+        <div class="tile blue" aria-hidden="true">
+          <div class="tile-window">
+            <div class="window-head"><span>交易与运营</span><span class="leds">···</span></div>
+            <ul class="mini-list"><li><span></span>订单已付款<b>PAID</b></li><li><span></span>消息待补偿<b>OUTBOX</b></li><li><span></span>运营审批<b>REVIEW</b></li></ul>
+          </div>
+        </div>
+        <div class="project-body">
+          <h3>LiveStream</h3>
+          <p class="project-subtitle">Java 直播交易与运营 Agent</p>
+          <p>支持直播弹幕、打赏与秒杀，在运营工作台聚合订单和消息证据，辅助审批补偿。</p>
+          <a class="project-link" href="#livestream" aria-label="查看 LiveStream 项目案例">查看案例</a>
+        </div>
+      </article>
+      <article class="project">
+        <div class="tile violet" aria-hidden="true">
+          <div class="tile-window">
+            <div class="window-head"><span>长任务运行轨迹</span><span class="leds">···</span></div>
+            <ul class="mini-list"><li><span></span>发现产物偏差<b>DETECTED</b></li><li><span></span>复验关键规则<b>VERIFIED</b></li><li><span></span>请求上游续跑<b>RESUME</b></li></ul>
+          </div>
+        </div>
+        <div class="project-body">
+          <h3>Agent Replay Layer</h3>
+          <p class="project-subtitle">长任务验证与受控恢复</p>
+          <p>跟踪 Agent 产物变化，用独立规则发现偏差，恢复已知目标文件并复验后续跑。</p>
+          <a class="project-link" href="#replay" aria-label="查看 Agent Replay Layer 项目案例">查看案例</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="case-section" id="cases" aria-labelledby="cases-title">
+    <div class="shell section">
+      <div class="section-heading"><div><h2 id="cases-title">技术案例</h2><p>从项目架构看模块如何协作，再通过案例和实测看结果。</p></div></div>
+      <article class="case" id="agentflow" aria-labelledby="agentflow-title">
+        <div class="case-copy">
+          <span class="case-label">Agent 编排 · 数据应用</span>
+          <h3 id="agentflow-title">报告里的数字从哪里来？</h3>
+          <p>agentflow 把上传、提问、执行进度和证据查看连成一个工作台。跨表分析时，系统先确认数据结构和连接基数，再安排执行与校验。</p>
+          <dl class="design-points">
+            <div><dt>自研 DAG</dt><dd>探查、规划、执行、复算和报告等角色按任务依赖接力，编排器按需分发上下文和授权。</dd></div>
+            <div><dt>独立复算</dt><dd>pandas 规则实现产出指标，标准库校验器重算关键值，比对后进入报告。<span class="case-result"><strong>百万行离线实测</strong> 4 条规则产生的 5,810 条发现逐条复算一致，全流程含执行与复算约 28.7 秒。</span></dd></div>
+            <div><dt>报告追溯</dt><dd>把报告数字关联到规则、指标和源数据证据。<span class="case-result"><strong>冻结回归</strong> 28 道离线评测题的报告数字可追溯率均值为 100%。</span></dd></div>
+            <div><dt>服务化</dt><dd>FastAPI 受理任务，独立 worker 执行，Vue 通过 SSE 展示进度并支持断线续读。</dd></div>
+          </dl>
+        </div>
+        <div class="source-row"><a class="source-link" href="https://github.com/jiawenlai1109/agentflow-log-audit-engine" target="_blank" rel="noopener noreferrer">查看公开源码</a><a class="source-link" href="https://github.com/jiawenlai1109/agentflow-log-audit-engine/blob/main/%E5%B7%A5%E4%BD%9C%E8%A7%84%E5%88%92.md#L189" target="_blank" rel="noopener noreferrer">查看百万行与 28 题回归记录</a></div>
+        <div class="exhibit" data-demo="analysis">
+          <div class="exhibit-top"><h4>从发现到证据</h4><span class="exhibit-kind">合成报告摘录</span></div>
+          <div class="steps" role="group" aria-label="分析案例步骤">
+            <button type="button" aria-pressed="true">发现</button><button type="button" aria-pressed="false">复算</button><button type="button" aria-pressed="false">证据行</button>
+          </div>
+          <div class="outcome" aria-live="polite" aria-atomic="true"><strong>生产域主机出现 3 次认证失败</strong><p>将认证日志与资产台账按主机关联，找出属于生产域的主机，再统计失败记录。</p><code>生产域主机 A · 认证失败 = 3</code></div>
+          <a class="report-jump" href="#analysis-report">查看分析报告和证据行</a>
+        </div>
+        <figure class="architecture" aria-labelledby="agentflow-architecture">
+          <figcaption id="agentflow-architecture"><strong>agentflow 架构</strong><span>从数据输入到可追溯报告</span></figcaption>
+          <div class="arch-lane">
+            <h4>分析任务主线</h4>
+            <ol class="arch-flow" aria-label="分析任务主线">
+              <li><b>Vue 工作台</b><small>上传 CSV、用自然语言提问</small></li>
+              <li><b>FastAPI 作业入口</b><small>受理任务、持久化运行状态</small></li>
+              <li><b>Python Worker + 自研 DAG</b><small>探查、规划、执行、审核和生成报告</small></li>
+              <li><b>报告与证据</b><small>查看指标、源数据行和运行进度</small></li>
+            </ol>
+          </div>
+          <p class="arch-note"><b>结果校验</b> DAG 内的 pandas 规则实现与独立校验器分别计算结果。关键值比对后进入报告。</p>
+          <p class="arch-note"><b>前端进度</b> 后台把事件写入运行记录，Vue 通过 SSE 接收进度，断线重连后可继续读取。</p>
+        </figure>
+        <section class="analysis-report" id="analysis-report" aria-labelledby="analysis-report-title">
+          <div class="report-head">
+            <div>
+              <p class="report-overline">agentflow 产出报告</p>
+              <h4 id="analysis-report-title">多源告警分诊报告</h4>
+              <p class="report-meta">实际运行产物节选 · 合成数据 · 标识已脱敏</p>
+            </div>
+            <span class="report-status">独立复算通过</span>
+          </div>
+          <div class="report-body">
+            <p class="report-question"><strong>分析问题</strong> 对 2026-09-05 的三源日志做安全分诊，按严重级给出处置顺序与依据。</p>
+            <ul class="report-sources" aria-label="输入数据源">
+              <li><code>auth.csv</code> · 认证日志 282 行</li>
+              <li><code>assets.csv</code> · 资产台账 24 行</li>
+              <li><code>edr.csv</code> · EDR 告警 4 行</li>
+            </ul>
+            <h5 id="report-findings-title">分诊发现</h5>
+            <p class="report-subtext">规则包 <code>sigma_triage v1.0</code>。T1 命中 1 条，T3 命中 4 条，T4 命中 1 条。报告记录全部命中数值均已独立复算并对照一致。</p>
+            <div class="report-table-wrap" role="region" aria-labelledby="report-findings-title" tabindex="0">
+              <table class="report-table" aria-labelledby="report-findings-title">
+                <thead><tr><th scope="col">严重级</th><th scope="col">发现</th><th scope="col">主体</th><th scope="col">失败次数</th></tr></thead>
+                <tbody>
+                  <tr><td class="severity">严重</td><td>T3 · 生产域认证失败</td><td>生产主机 A</td><td>3</td></tr>
+                  <tr><td class="severity">严重</td><td>T3 · 生产域认证失败</td><td>生产主机 B</td><td>3</td></tr>
+                  <tr><td class="severity">严重</td><td>T3 · 生产域认证失败</td><td>生产主机 C</td><td>3</td></tr>
+                  <tr><td class="severity">严重</td><td>T3 · 生产域认证失败</td><td>生产主机 D</td><td>7</td></tr>
+                  <tr><td class="severity">严重</td><td>T4 · EDR 高危告警伴随认证失败</td><td>生产主机 A</td><td>3</td></tr>
+                  <tr><td class="severity high">高</td><td>T1 · 认证爆破规则命中</td><td>来源 E → 账号（脱敏）</td><td>9</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <details class="report-evidence">
+              <summary id="report-evidence-title">查看证据行 · 生产主机 A 的 3 次认证失败</summary>
+              <p class="report-subtext">下列三条认证日志支撑该主机的 T3 指标。资产台账提供该主机的生产域标签。</p>
+              <div class="report-table-wrap" role="region" aria-labelledby="report-evidence-title" tabindex="0">
+                <table class="report-table" aria-labelledby="report-evidence-title">
+                  <thead><tr><th scope="col">时间</th><th scope="col">服务</th><th scope="col">认证结果</th></tr></thead>
+                  <tbody>
+                    <tr><td>13:34:00</td><td>bastion</td><td>失败</td></tr>
+                    <tr><td>22:00:00</td><td>iam</td><td>失败</td></tr>
+                    <tr><td>22:07:00</td><td>iam</td><td>失败</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+        </section>
+      </article>
+      <article class="case" id="livestream" aria-labelledby="livestream-title">
+        <div class="case-copy">
+          <span class="case-label blue">Java 后端 · AI 全栈</span>
+          <h3 id="livestream-title">付款成功，权益为何还没到账？</h3>
+          <p>LiveStream 提供弹幕、钱包打赏和限量秒杀。遇到订单已付款但权益未发放时，运营工作台可以查看订单和消息证据，并跟踪补偿状态。</p>
+          <dl class="design-points">
+            <div><dt>交易一致性</dt><dd>MySQL 事务与唯一约束守住库存及限购，Outbox 和 RabbitMQ 负责异步传递业务事件，消费者处理重复投递。<span class="case-result"><strong>抢券并发</strong> 真实 MySQL 服务层测试中，1 万个账号竞争 100 张券，成功发放 100 张，零超发。此结果验证服务层并发下的发放正确性，不是生产吞吐量。</span></dd></div>
+            <div><dt>跨域诊断</dt><dd>Python 和 LangGraph 汇总订单、消息等证据。Java 定义工具访问范围和业务状态。<span class="case-result"><strong>只读集成</strong> 10 个场景通过，覆盖单域、跨域汇总、缺少条件时等待补充以及继续同一任务。</span></dd></div>
+            <div><dt>人工审批</dt><dd>另一位管理员审批后，Java 复验并重放获准的原权益事件，再核对权益到账。<span class="case-result"><strong>隔离审批联调</strong> 验证拒绝、同人审批和过期均不产生业务写入。重复执行请求复用回执，获准场景最终只发放一份权益。</span></dd></div>
+            <div><dt>模型评估</dt><dd><span class="case-result"><strong>真实模型测试</strong> DeepSeek Flash 在 13 个场景中有 8 个通过全部结构化检查，分类偏差集中在订单与 MQ。工作台沿用规则判定。</span></dd></div>
+          </dl>
+        </div>
+        <div class="exhibit" data-demo="operations">
+          <div class="exhibit-top"><h4>订单补偿流程</h4><span class="exhibit-kind">模拟支付场景</span></div>
+          <div class="steps" role="group" aria-label="订单案例步骤">
+            <button type="button" aria-pressed="true">查证</button><button type="button" aria-pressed="false">审批</button><button type="button" aria-pressed="false">对账</button>
+          </div>
+          <div class="outcome" aria-live="polite" aria-atomic="true"><strong>确认支付成功，定位异常消息</strong><p>订单侧确认已付款且缺少权益，消息侧查到原权益事件已耗尽投递重试。</p><code>订单 PAID · 事件 DEAD</code></div>
+        </div>
+        <figure class="architecture" aria-labelledby="livestream-architecture">
+          <figcaption id="livestream-architecture"><strong>LiveStream 架构</strong><span>交易执行与运营诊断</span></figcaption>
+          <div class="arch-lane">
+            <h4>交易链路</h4>
+            <ol class="arch-flow" aria-label="交易链路">
+              <li><b>Vue 直播端</b><small>打赏、下单、支付</small></li>
+              <li><b>Java / Spring Boot</b><small>校验权限和业务状态</small></li>
+              <li><b>MySQL 事务 + Outbox</b><small>同步写入业务结果与待投递事件</small></li>
+              <li><b>RabbitMQ 与消费者</b><small>异步投递、去重处理并核对权益</small></li>
+            </ol>
+          </div>
+          <div class="arch-lane">
+            <h4>运营 Agent 链路</h4>
+            <ol class="arch-flow" aria-label="运营 Agent 链路">
+              <li><b>Vue 运营工作台</b><small>提交诊断、查看证据</small></li>
+              <li><b>Java 控制面</b><small>创建任务、授权工具并发布控制事件</small></li>
+              <li><b>Python / LangGraph</b><small>通过 RabbitMQ 接收任务，调用 Java 只读接口</small></li>
+              <li><b>报告与人工审批</b><small>提交补偿草稿，获批后由 Java 复验并执行</small></li>
+            </ol>
+          </div>
+          <p class="arch-note"><b>实时互动</b> WebSocket 传送弹幕与礼物交互，Redis 支持跨节点转发。</p>
+        </figure>
+      </article>
+      <article class="case" id="replay" aria-labelledby="replay-title">
+        <div class="case-copy">
+          <span class="case-label violet">Agent Runtime · 可靠性</span>
+          <h3 id="replay-title">长任务跑偏后，怎么继续？</h3>
+          <p>Agent Replay Layer 是 LongHorizon-Harness 的外部验证与恢复层。上游负责执行、审核与续跑，扩展层补充可核验的文件约束与恢复步骤。</p>
+          <dl class="design-points">
+            <div><dt>确定性判据</dt><dd>观察工具动作和文件变化，用独立规则检查文件是否仍满足任务约束。<span class="case-result"><strong>历史故障实验</strong> 在 30 个故障植入样本中，27 个样本的报警可归因于植入缺陷。可归因样本的检出延迟中位数为 2 个模型执行步（provider step）。</span></dd></div>
+            <div><dt>受控恢复</dt><dd>确认写入者停止后恢复已知目标文件，校验 SHA-256 并重跑必要判据。<span class="case-result"><strong>Ubuntu 离线回归</strong> 历史 Ubuntu 完整套件记录为 276 项通过、0 跳过，覆盖恢复守卫与续跑交接。它与公开仓库 README 的离线套件不是同一测试口径。</span></dd></div>
+            <div><dt>恢复证据</dt><dd>记录恢复范围和复验结果，由上游重新装配轮级上下文并继续执行。</dd></div>
+          </dl>
+          <a class="upstream" href="https://github.com/AMAP-ML/LongHorizon-Harness" target="_blank" rel="noopener noreferrer">查看上游 LongHorizon-Harness</a>
+        </div>
+        <div class="source-row"><a class="source-link" href="https://github.com/jiawenlai1109/agent-replay-layer" target="_blank" rel="noopener noreferrer">查看公开源码</a><a class="source-link" href="https://github.com/jiawenlai1109/agent-replay-layer/blob/main/README.md#tldr" target="_blank" rel="noopener noreferrer">查看公开实验说明</a></div>
+        <div class="exhibit" data-demo="recovery">
+          <div class="exhibit-top"><h4>文件恢复时间轴</h4><span class="exhibit-kind">流程示意</span></div>
+          <div class="steps" role="group" aria-label="恢复案例步骤">
+            <button type="button" aria-pressed="true">发现偏差</button><button type="button" aria-pressed="false">恢复复验</button><button type="button" aria-pressed="false">交回上游</button>
+          </div>
+          <div class="outcome" aria-live="polite" aria-atomic="true"><strong>检测到输出违反任务约束</strong><p>例如结果 CSV 出现重复键。规则读取实际文件，记录偏差与所在步骤。</p><code>输出 CSV · 唯一键检查失败</code></div>
+        </div>
+        <figure class="architecture" aria-labelledby="replay-architecture">
+          <figcaption id="replay-architecture"><strong>Agent Replay Layer 架构</strong><span>上游任务执行与外部恢复</span></figcaption>
+          <div class="arch-lane">
+            <h4>LongHorizon-Harness</h4>
+            <ol class="arch-flow" aria-label="LongHorizon-Harness">
+              <li><b>任务与上下文</b><small>按轮组织历史与任务状态</small></li>
+              <li><b>Manager / Executor</b><small>规划子任务并执行工具</small></li>
+              <li><b>Auditor</b><small>独立核验执行结果</small></li>
+              <li><b>确认进度</b><small>记录已验证状态，继续后续步骤</small></li>
+            </ol>
+          </div>
+          <div class="arch-lane">
+            <h4>Replay Layer</h4>
+            <ol class="arch-flow" aria-label="Replay Layer">
+              <li><b>观察文件与工具轨迹</b><small>用任务约束检查产物</small></li>
+              <li><b>请求停止并确认</b><small>确认执行器和相关写入者已退出</small></li>
+              <li><b>恢复指定文件并复验</b><small>核对备份 SHA-256、重跑必要规则</small></li>
+              <li><b>交回上游</b><small>复验通过才请求续跑，失败则保留证据</small></li>
+            </ol>
+          </div>
+
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <section class="shell section skills" id="skills" aria-labelledby="skills-title">
+    <div><h2 id="skills-title">技术能力</h2><p>从前端交互到后台任务，把业务状态、模型判断和可复查证据贯穿起来。</p></div>
+    <dl class="skill-grid">
+      <div><dt>Agent 工程</dt><dd>自研 DAG、LangGraph、工具授权、上下文分配与回归评测</dd></div>
+      <div><dt>Java 后端</dt><dd>Spring Boot、MySQL 事务、Redis、RabbitMQ、消费幂等与对账</dd></div>
+      <div><dt>应用与全栈</dt><dd>Python、FastAPI、Vue 3、SSE、WebSocket 与运营工作台</dd></div>
+      <div><dt>验证与恢复</dt><dd>独立复算、文件判据、受控续跑、隔离联调与并发验证</dd></div>
+    </dl>
+  </section>
+</main>
+<footer class="footer"><div class="shell"><span>赖家文 · 工程作品集</span><a href="#top">返回顶部</a></div></footer>
+<script>
+const portfolioRoot = document.getElementById("portfolio-preview");
+portfolioRoot.querySelectorAll('a[href^="#"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    const destination = document.getElementById(link.getAttribute("href").slice(1));
+    if (destination) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      destination.scrollIntoView({block:"start"});
+    }
+  });
+});
+const stages = {
+  analysis: [
+    ["生产域主机出现 3 次认证失败", "将认证日志与资产台账按主机关联，找出属于生产域的主机，再统计失败记录。", "生产域主机 A · 认证失败 = 3"],
+    ["独立实现得出同一结果", "校验器独立处理输入数据，按主体、指标与数值比对规则输出。", "pandas 结果 3 · 标准库复算 3"],
+    ["结论关联到原始事件", "报告保留三条失败记录的时间。示例中的主机与账号已经匿名化。", "13:34:00 · 22:00:00 · 22:07:00"]
+  ],
+  operations: [
+    ["确认支付成功，定位异常消息", "订单侧确认已付款且缺少权益，消息侧查到原权益事件已耗尽投递重试。", "订单 PAID · 事件 DEAD"],
+    ["人工审批单条补偿", "另一位管理员审批后，Java 重新检查授权和业务前提，并提交允许重放的原事件。", "批准后复验 · 单事件重放"],
+    ["以到账证据完成核对", "入队后继续核对原事件的消费记录与对应权益。核对通过才标为已验证。", "QUEUED 待核对 · VERIFIED 已核实"]
+  ],
+  recovery: [
+    ["检测到输出违反任务约束", "例如结果 CSV 出现重复键。规则读取实际文件，记录偏差与所在步骤。", "输出 CSV · 唯一键检查失败"],
+    ["恢复已知文件并重新验收", "确认写入者已退出，恢复指定备份，校验 SHA-256 并执行必要的文件规则。", "SHA-256 校验 · 必需规则复验"],
+    ["复验通过后请求继续", "恢复层记录本次处理的范围。上游接收恢复说明，并从它的轮级状态继续。", "恢复回执 · 交回上游执行"]
+  ]
+};
+
+portfolioRoot.querySelectorAll("[data-demo]").forEach((demo) => {
+  const buttons = [...demo.querySelectorAll("button")];
+  const fields = [...demo.querySelector(".outcome").children];
+  buttons.forEach((button, index) => {
+    button.addEventListener("click", () => {
+      if (button.getAttribute("aria-pressed") === "true") return;
+      buttons.forEach((control) => control.setAttribute("aria-pressed", String(control === button)));
+      stages[demo.dataset.demo][index].forEach((value, field) => {
+        fields[field].textContent = value;
+      });
+    });
+  });
+});
+</script>
+</div>
+</body>
+</html>
